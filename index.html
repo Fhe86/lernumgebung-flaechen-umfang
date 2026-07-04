@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernumgebung — Flächen und Umfang</title>
+<style>
+  :root {
+    --dreieck: #e0554f;
+    --parallelogramm: #2f6fed;
+    --trapez: #2f9e6f;
+    --raute: #a855c9;
+    --drachen: #d98a1f;
+    --zg: #45505c;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1c232b;
+    --muted: #667080;
+    --ok: #1f8f4e;
+    --fail: #d33d3d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1c2b4a, #2f4a7a);
+    color: white;
+    padding: 32px 20px 26px;
+    text-align: center;
+  }
+
+  header h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    color: #cdd9ee;
+    max-width: 640px;
+    margin: 0 auto;
+    font-size: 15px;
+  }
+
+  /* ── LEISTUNGSAUFWEIS ── */
+  .leistungsaufweis {
+    max-width: 900px;
+    margin: -20px auto 0;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+    padding: 20px 24px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .leistungsaufweis h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .leistungsaufweis ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 6px 16px;
+  }
+
+  .leistungsaufweis li {
+    font-size: 14.5px;
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .leistungsaufweis li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--ok);
+    font-weight: bold;
+  }
+
+  /* ── FORTSCHRITT ── */
+  .fortschritt-leiste {
+    max-width: 900px;
+    margin: 18px auto 0;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .fortschritt-text {
+    font-weight: 600;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  .fortschritt-bar-bg {
+    flex: 1;
+    min-width: 140px;
+    height: 10px;
+    background: #e4e8ef;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .fortschritt-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2f9e6f, #45c17d);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .reset-btn {
+    border: 1px solid #d0d6de;
+    background: white;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .reset-btn:hover { background: #f0f2f5; }
+
+  /* ── NAV TABS ── */
+  nav.themen {
+    max-width: 900px;
+    margin: 22px auto 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 12px;
+  }
+
+  nav.themen button {
+    border: none;
+    background: white;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+
+  nav.themen button:hover { transform: translateY(-1px); }
+
+  nav.themen button.aktiv {
+    color: white;
+  }
+
+  /* ── SECTIONS ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 22px 12px 0;
+  }
+
+  section.thema { display: none; }
+  section.thema.aktiv { display: block; animation: fade 0.25s ease; }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .thema-kopf {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .thema-kopf .chip {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .thema-kopf h2 {
+    font-size: 22px;
+  }
+
+  .formel-hinweis {
+    background: var(--card);
+    border-left: 4px solid var(--akzent, #999);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0 20px;
+    font-size: 15px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .formel-hinweis strong { font-size: 16px; }
+
+  /* ── AUFGABE ── */
+  .aufgabe {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    padding: 20px;
+    margin-bottom: 18px;
+    border-top: 4px solid var(--akzent, #999);
+  }
+
+  .aufgabe-titel {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .aufgabe-inhalt {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 620px) {
+    .aufgabe-inhalt { grid-template-columns: 1fr; }
+  }
+
+  .aufgabe-figur {
+    background: #fbfbfd;
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .aufgabe-figur svg { width: 100%; height: auto; max-height: 160px; }
+
+  .gegeben-liste {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .gegeben-liste b { color: var(--text); }
+
+  .eingaben {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .eingabe-feld label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .eingabe-feld input {
+    width: 120px;
+    padding: 8px 10px;
+    border: 1.5px solid #d5dae2;
+    border-radius: 8px;
+    font-size: 14.5px;
+    font-family: inherit;
+  }
+
+  .eingabe-feld input.richtig { border-color: var(--ok); background: #eafaf0; }
+  .eingabe-feld input.falsch { border-color: var(--fail); background: #fdecec; }
+
+  .aufgabe-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .btn {
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .btn-primary { background: var(--akzent, #333); color: white; }
+  .btn-primary:hover { filter: brightness(0.92); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid #d5dae2;
+    color: var(--muted);
+  }
+  .btn-secondary:hover { background: #f0f2f5; }
+
+  .feedback {
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+  .feedback.ok { color: var(--ok); }
+  .feedback.fail { color: var(--fail); }
+
+  .loesung {
+    display: none;
+    margin-top: 12px;
+    background: #f7f8fa;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .loesung.offen { display: block; }
+  .loesung .schritt { padding: 2px 0; }
+  .loesung .schritt-ergebnis { font-weight: 700; color: var(--text); }
+
+  /* ── COMPOSITE ── */
+  .teilfigur {
+    background: #fbfbfd;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .teilfigur .tf-name { font-weight: 700; margin-bottom: 2px; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 40px;
+    padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Lernumgebung: Flächen und Umfang</h1>
+  <p>Dreieck, Parallelogramm, Trapez, Raute, Drachenviereck und zusammengesetzte Flächen — übe Fläche und Umfang, prüfe deine Lösung direkt hier und schau dir bei Bedarf den Lösungsweg an.</p>
+</header>
+
+<div class="leistungsaufweis">
+  <h2>Das solltest du am Ende können</h2>
+  <ul>
+    <li>Fläche und Umfang vom Dreieck berechnen</li>
+    <li>Fläche und Umfang vom Parallelogramm berechnen</li>
+    <li>Fläche und Umfang vom Trapez berechnen</li>
+    <li>Fläche und Umfang von zusammengesetzten Flächen berechnen</li>
+    <li>Fläche und Umfang von der Raute berechnen</li>
+    <li>Fläche und Umfang vom Drachenviereck berechnen</li>
+  </ul>
+</div>
+
+<div class="fortschritt-leiste">
+  <span class="fortschritt-text" id="fortschritt-text">0 / 20 Aufgaben gelöst</span>
+  <div class="fortschritt-bar-bg"><div class="fortschritt-bar-fill" id="fortschritt-fill"></div></div>
+  <button class="reset-btn" onclick="fortschrittZuruecksetzen()">Fortschritt zurücksetzen</button>
+</div>
+
+<nav class="themen" id="themen-nav"></nav>
+
+<main id="hauptbereich"></main>
+
+<footer>Lernumgebung Flächen und Umfang · 7. Klasse M-Zweig</footer>
+
+<script>
+// ───────────────────────── Daten ─────────────────────────
+
+const themen = [
+  {
+    id: "dreieck",
+    name: "Dreieck",
+    farbe: "var(--dreieck)",
+    formel: { flaeche: "A = g · h / 2", umfang: "U = a + b + g" },
+    svg: (w) => `
+      <svg viewBox="0 0 170 110">
+        <polygon points="20,90 150,90 85,15" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="85" y1="15" x2="85" y2="90" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <path d="M 80,90 L 80,85 L 85,85" fill="none" stroke="#000" stroke-width="0.7"/>
+        <text x="85" y="106" text-anchor="middle" font-size="11">g = ${w.g} ${w.unit}</text>
+        <text x="90" y="55" text-anchor="start" font-size="11">h = ${w.h} ${w.unit}</text>
+        <text x="45" y="58" text-anchor="middle" font-size="11">a = ${w.a} ${w.unit}</text>
+        <text x="125" y="58" text-anchor="middle" font-size="11">b = ${w.b} ${w.unit}</text>
+      </svg>`,
+    aufgaben: [
+      { g:10, h:6, a:8, b:9, unit:"cm", A:30, U:27 },
+      { g:14, h:8, a:11, b:12, unit:"m", A:56, U:37 },
+      { g:9, h:5, a:7, b:8, unit:"cm", A:22.5, U:24 }
+    ],
+    schritteA: w => [`A = g · h / 2`, `A = ${w.g} ${w.unit} · ${w.h} ${w.unit} / 2`, `A = ${w.A} ${w.unit}²`],
+    schritteU: w => [`U = a + b + g`, `U = ${w.a} ${w.unit} + ${w.b} ${w.unit} + ${w.g} ${w.unit}`, `U = ${w.U} ${w.unit}`]
+  },
+  {
+    id: "parallelogramm",
+    name: "Parallelogramm",
+    farbe: "var(--parallelogramm)",
+    formel: { flaeche: "A = a · h", umfang: "U = 2a + 2b" },
+    svg: (w) => `
+      <svg viewBox="0 0 170 100">
+        <polygon points="20,85 130,85 150,15 40,15" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="40" y1="15" x2="40" y2="85" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <path d="M 34,85 L 34,79 L 40,79" fill="none" stroke="#000" stroke-width="0.7"/>
+        <text x="75" y="98" text-anchor="middle" font-size="11">a = ${w.a} ${w.unit}</text>
+        <text x="30" y="52" text-anchor="end" font-size="11">h = ${w.h} ${w.unit}</text>
+        <text x="105" y="45" text-anchor="middle" font-size="11">b = ${w.b} ${w.unit}</text>
+      </svg>`,
+    aufgaben: [
+      { a:8, h:5, b:6, unit:"cm", A:40, U:28 },
+      { a:12, h:7, b:9, unit:"m", A:84, U:42 },
+      { a:6.5, h:4, b:5, unit:"cm", A:26, U:23 }
+    ],
+    schritteA: w => [`A = a · h`, `A = ${w.a} ${w.unit} · ${w.h} ${w.unit}`, `A = ${w.A} ${w.unit}²`],
+    schritteU: w => [`U = 2a + 2b`, `U = 2 · ${w.a} ${w.unit} + 2 · ${w.b} ${w.unit}`, `U = ${w.U} ${w.unit}`]
+  },
+  {
+    id: "trapez",
+    name: "Trapez",
+    farbe: "var(--trapez)",
+    formel: { flaeche: "A = (a + c) / 2 · h", umfang: "U = a + b + c + d" },
+    svg: (w) => `
+      <svg viewBox="0 0 170 100">
+        <polygon points="15,85 155,85 120,15 50,15" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="50" y1="15" x2="50" y2="85" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <path d="M 44,85 L 44,79 L 50,79" fill="none" stroke="#000" stroke-width="0.7"/>
+        <text x="85" y="98" text-anchor="middle" font-size="11">a = ${w.a} ${w.unit}</text>
+        <text x="85" y="10" text-anchor="middle" font-size="11">c = ${w.c} ${w.unit}</text>
+        <text x="40" y="52" text-anchor="end" font-size="11">h = ${w.h} ${w.unit}</text>
+        <text x="18" y="55" text-anchor="middle" font-size="11">d = ${w.d} ${w.unit}</text>
+        <text x="142" y="55" text-anchor="middle" font-size="11">b = ${w.b} ${w.unit}</text>
+      </svg>`,
+    aufgaben: [
+      { a:12, c:6, h:5, b:5, d:4, unit:"cm", A:45, U:27 },
+      { a:16, c:10, h:6, b:7, d:6, unit:"m", A:78, U:39 },
+      { a:9, c:5, h:4, b:4.5, d:4, unit:"cm", A:28, U:22.5 }
+    ],
+    schritteA: w => [`A = (a + c) / 2 · h`, `A = (${w.a} + ${w.c}) ${w.unit} / 2 · ${w.h} ${w.unit}`, `A = ${w.A} ${w.unit}²`],
+    schritteU: w => [`U = a + b + c + d`, `U = ${w.a} + ${w.b} + ${w.c} + ${w.d} ${w.unit}`, `U = ${w.U} ${w.unit}`]
+  },
+  {
+    id: "raute",
+    name: "Raute",
+    farbe: "var(--raute)",
+    formel: { flaeche: "A = (e · f) / 2", umfang: "U = 4a" },
+    svg: (w) => `
+      <svg viewBox="0 0 110 110">
+        <polygon points="55,8 100,55 55,102 10,55" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="10" y1="55" x2="100" y2="55" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <line x1="55" y1="8" x2="55" y2="102" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="78" y="28" text-anchor="middle" font-size="11">a = ${w.a} ${w.unit}</text>
+        <text x="78" y="50" text-anchor="middle" font-size="11">e = ${w.e} ${w.unit}</text>
+        <text x="47" y="50" text-anchor="end" font-size="11">f = ${w.f} ${w.unit}</text>
+      </svg>`,
+    aufgaben: [
+      { e:8, f:6, a:5, unit:"cm", A:24, U:20 },
+      { e:14, f:10, a:8.5, unit:"m", A:70, U:34 },
+      { e:9, f:7, a:5.7, unit:"cm", A:31.5, U:22.8 }
+    ],
+    schritteA: w => [`A = (e · f) / 2`, `A = (${w.e} ${w.unit} · ${w.f} ${w.unit}) / 2`, `A = ${w.A} ${w.unit}²`],
+    schritteU: w => [`U = 4a`, `U = 4 · ${w.a} ${w.unit}`, `U = ${w.U} ${w.unit}`]
+  },
+  {
+    id: "drachen",
+    name: "Drachenviereck",
+    farbe: "var(--drachen)",
+    formel: { flaeche: "A = (e · f) / 2", umfang: "U = 2a + 2b" },
+    svg: (w) => `
+      <svg viewBox="0 0 110 110">
+        <polygon points="55,6 95,38 55,104 15,38" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="15" y1="38" x2="95" y2="38" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <line x1="55" y1="6" x2="55" y2="104" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="80" y="20" text-anchor="middle" font-size="11">a = ${w.a} ${w.unit}</text>
+        <text x="80" y="72" text-anchor="middle" font-size="11">b = ${w.b} ${w.unit}</text>
+        <text x="78" y="33" text-anchor="middle" font-size="11">e = ${w.e} ${w.unit}</text>
+        <text x="47" y="33" text-anchor="end" font-size="11">f = ${w.f} ${w.unit}</text>
+      </svg>`,
+    aufgaben: [
+      { e:10, f:8, a:6, b:4, unit:"cm", A:40, U:20 },
+      { e:16, f:12, a:9, b:7, unit:"m", A:96, U:32 },
+      { e:11, f:9, a:6.5, b:5, unit:"cm", A:49.5, U:23 }
+    ],
+    schritteA: w => [`A = (e · f) / 2`, `A = (${w.e} ${w.unit} · ${w.f} ${w.unit}) / 2`, `A = ${w.A} ${w.unit}²`],
+    schritteU: w => [`U = 2a + 2b`, `U = 2 · ${w.a} ${w.unit} + 2 · ${w.b} ${w.unit}`, `U = ${w.U} ${w.unit}`]
+  }
+];
+
+// zusammengesetzte Flächen — eigenes Rendering wegen Teilfiguren
+const zgAufgaben = [
+  {
+    id: "zg1",
+    unit: "cm",
+    A: 58, U: 29,
+    svg: `
+      <svg viewBox="0 0 170 130">
+        <polygon points="25,115 145,115 145,55 85,20 25,55" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="25" y1="55" x2="145" y2="55" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="85" y="128" text-anchor="middle" font-size="11">8 cm</text>
+        <text x="18" y="88" text-anchor="middle" font-size="11">5 cm</text>
+        <text x="152" y="88" text-anchor="middle" font-size="11">5 cm</text>
+        <text x="85" y="15" text-anchor="middle" font-size="11">4 cm</text>
+        <text x="52" y="35" text-anchor="middle" font-size="11">3,5 cm</text>
+        <text x="118" y="35" text-anchor="middle" font-size="11">3,5 cm</text>
+      </svg>`,
+    teilfiguren: [
+      { name: "Teilfigur 1 — Rechteck", werte: "8 cm × 5 cm", formel: "A = a · b = 8 cm · 5 cm", ergebnis: "A₁ = 40 cm²" },
+      { name: "Teilfigur 2 — Trapez (Dach)", werte: "a = 8 cm, c = 4 cm, h = 3 cm", formel: "A = (a + c) / 2 · h = (8 + 4) cm / 2 · 3 cm", ergebnis: "A₂ = 18 cm²" }
+    ],
+    schritteA: [`A = A₁ + A₂ = 40 cm² + 18 cm²`, `A = 58 cm²`],
+    schritteU: [`U = nur äußere Linien (die Trennlinie zwischen Rechteck und Trapez zählt nicht!)`, `U = 8 + 5 + 5 + 4 + 3,5 + 3,5 (cm)`, `U = 29 cm`]
+  },
+  {
+    id: "zg2",
+    unit: "m",
+    A: 66, U: 35.6,
+    svg: `
+      <svg viewBox="0 0 170 130">
+        <polygon points="25,115 145,115 145,60 85,20 25,60" fill="none" stroke="#000" stroke-width="1.6"/>
+        <line x1="25" y1="60" x2="145" y2="60" stroke="#000" stroke-width="0.8" stroke-dasharray="4,3"/>
+        <text x="85" y="128" text-anchor="middle" font-size="11">12 m</text>
+        <text x="18" y="90" text-anchor="middle" font-size="11">4 m</text>
+        <text x="152" y="90" text-anchor="middle" font-size="11">4 m</text>
+        <text x="52" y="40" text-anchor="middle" font-size="11">7,8 m</text>
+        <text x="118" y="40" text-anchor="middle" font-size="11">7,8 m</text>
+      </svg>`,
+    teilfiguren: [
+      { name: "Teilfigur 1 — Rechteck", werte: "12 m × 4 m", formel: "A = a · b = 12 m · 4 m", ergebnis: "A₁ = 48 m²" },
+      { name: "Teilfigur 2 — Dreieck (Dach)", werte: "g = 12 m, h = 3 m", formel: "A = g · h / 2 = 12 m · 3 m / 2", ergebnis: "A₂ = 18 m²" }
+    ],
+    schritteA: [`A = A₁ + A₂ = 48 m² + 18 m²`, `A = 66 m²`],
+    schritteU: [`U = nur äußere Linien (die Grundseite des Dreiecks liegt auf dem Rechteck und zählt nicht!)`, `U = 12 + 4 + 4 + 7,8 + 7,8 (m)`, `U = 35,6 m`]
+  }
+];
+
+// ───────────────────────── Rendering ─────────────────────────
+
+const nav = document.getElementById("themen-nav");
+const hauptbereich = document.getElementById("hauptbereich");
+let gesamtAufgaben = 0;
+
+themen.forEach((t, i) => {
+  const btn = document.createElement("button");
+  btn.textContent = t.name;
+  btn.style.background = i === 0 ? t.farbe : "white";
+  btn.style.color = i === 0 ? "white" : "";
+  btn.className = i === 0 ? "aktiv" : "";
+  btn.onclick = () => themaWechseln(t.id);
+  btn.dataset.farbe = t.farbe;
+  btn.dataset.thema = t.id;
+  nav.appendChild(btn);
+});
+const zgBtn = document.createElement("button");
+zgBtn.textContent = "Zusammengesetzte Flächen";
+zgBtn.dataset.farbe = "var(--zg)";
+zgBtn.dataset.thema = "zusammengesetzt";
+zgBtn.onclick = () => themaWechseln("zusammengesetzt");
+nav.appendChild(zgBtn);
+
+themen.forEach(t => {
+  const section = document.createElement("section");
+  section.className = "thema";
+  section.id = "thema-" + t.id;
+  section.style.setProperty("--akzent", t.farbe);
+
+  let html = `
+    <div class="thema-kopf">
+      <span class="chip" style="background:${t.farbe}"></span>
+      <h2>${t.name}</h2>
+    </div>
+    <div class="formel-hinweis" style="border-color:${t.farbe}">
+      <div><strong>${t.formel.flaeche}</strong></div>
+      <div><strong>${t.formel.umfang}</strong></div>
+    </div>
+  `;
+
+  t.aufgaben.forEach((w, idx) => {
+    const id = `${t.id}${idx + 1}`;
+    gesamtAufgaben++;
+    const gegebenKeys = Object.keys(w).filter(k => k !== "unit" && k !== "A" && k !== "U");
+    const gegebenText = gegebenKeys.map(k => `<b>${k} = ${w[k]} ${w.unit}</b>`).join(", ");
+
+    html += `
+      <div class="aufgabe" style="--akzent:${t.farbe}">
+        <div class="aufgabe-titel">Aufgabe ${idx + 1}</div>
+        <div class="aufgabe-inhalt">
+          <div class="aufgabe-figur">${t.svg(w)}</div>
+          <div>
+            <div class="gegeben-liste">Gegeben: ${gegebenText}</div>
+            <div class="eingaben">
+              <div class="eingabe-feld">
+                <label>Fläche (${w.unit}²)</label>
+                <input type="text" id="${id}-A" inputmode="decimal">
+              </div>
+              <div class="eingabe-feld">
+                <label>Umfang (${w.unit})</label>
+                <input type="text" id="${id}-U" inputmode="decimal">
+              </div>
+            </div>
+            <div class="aufgabe-buttons">
+              <button class="btn btn-primary" style="background:${t.farbe}" onclick="pruefen('${id}', ${w.A}, ${w.U}, '${w.unit}')">Prüfen</button>
+              <button class="btn btn-secondary" onclick="loesungToggeln('${id}')">Lösungsweg</button>
+              <span class="feedback" id="${id}-feedback"></span>
+            </div>
+            <div class="loesung" id="${id}-loesung">
+              ${t.schritteA(w).map(s => `<div class="schritt">${s}</div>`).join("")}
+              <div class="schritt"></div>
+              ${t.schritteU(w).map(s => `<div class="schritt">${s}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  section.innerHTML = html;
+  hauptbereich.appendChild(section);
+});
+
+// Zusammengesetzte Flächen — eigene Section
+{
+  const section = document.createElement("section");
+  section.className = "thema";
+  section.id = "thema-zusammengesetzt";
+  section.style.setProperty("--akzent", "var(--zg)");
+
+  let html = `
+    <div class="thema-kopf">
+      <span class="chip" style="background:var(--zg)"></span>
+      <h2>Zusammengesetzte Flächen</h2>
+    </div>
+    <div class="formel-hinweis" style="border-color:var(--zg)">
+      <div>1. In bekannte Teilfiguren zerlegen &nbsp;·&nbsp; 2. Formeln anwenden &nbsp;·&nbsp; 3. Teilflächen addieren</div>
+      <div>Achtung: innere Trennlinien zählen <strong>nicht</strong> zum Umfang!</div>
+    </div>
+  `;
+
+  zgAufgaben.forEach((w, idx) => {
+    gesamtAufgaben++;
+    html += `
+      <div class="aufgabe" style="--akzent:var(--zg)">
+        <div class="aufgabe-titel">Aufgabe ${idx + 1}</div>
+        <div class="aufgabe-inhalt">
+          <div class="aufgabe-figur">${w.svg}</div>
+          <div>
+            ${w.teilfiguren.map(tf => `
+              <div class="teilfigur">
+                <div class="tf-name">${tf.name}</div>
+                <div>${tf.werte}</div>
+              </div>
+            `).join("")}
+            <div class="eingaben">
+              <div class="eingabe-feld">
+                <label>Gesamtfläche (${w.unit}²)</label>
+                <input type="text" id="${w.id}-A" inputmode="decimal">
+              </div>
+              <div class="eingabe-feld">
+                <label>Umfang (${w.unit})</label>
+                <input type="text" id="${w.id}-U" inputmode="decimal">
+              </div>
+            </div>
+            <div class="aufgabe-buttons">
+              <button class="btn btn-primary" style="background:var(--zg)" onclick="pruefen('${w.id}', ${w.A}, ${w.U}, '${w.unit}')">Prüfen</button>
+              <button class="btn btn-secondary" onclick="loesungToggeln('${w.id}')">Lösungsweg</button>
+              <span class="feedback" id="${w.id}-feedback"></span>
+            </div>
+            <div class="loesung" id="${w.id}-loesung">
+              ${w.teilfiguren.map(tf => `<div class="schritt">${tf.formel} → <span class="schritt-ergebnis">${tf.ergebnis}</span></div>`).join("")}
+              <div class="schritt"></div>
+              ${w.schritteA.map(s => `<div class="schritt">${s}</div>`).join("")}
+              <div class="schritt"></div>
+              ${w.schritteU.map(s => `<div class="schritt">${s}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  section.innerHTML = html;
+  hauptbereich.appendChild(section);
+}
+
+document.getElementById("thema-dreieck").classList.add("aktiv");
+
+// ───────────────────────── Interaktion ─────────────────────────
+
+function themaWechseln(id) {
+  document.querySelectorAll("section.thema").forEach(s => s.classList.remove("aktiv"));
+  document.getElementById("thema-" + id).classList.add("aktiv");
+  document.querySelectorAll("nav.themen button").forEach(b => {
+    const aktiv = b.dataset.thema === id;
+    b.classList.toggle("aktiv", aktiv);
+    b.style.background = aktiv ? b.dataset.farbe : "white";
+    b.style.color = aktiv ? "white" : "";
+  });
+}
+
+function pruefen(id, sollA, sollU, unit) {
+  const inputA = document.getElementById(id + "-A");
+  const inputU = document.getElementById(id + "-U");
+  const feedback = document.getElementById(id + "-feedback");
+
+  const werteParsen = v => parseFloat(v.replace(",", "."));
+  const istA = werteParsen(inputA.value);
+  const istU = werteParsen(inputU.value);
+
+  const richtigA = !isNaN(istA) && Math.abs(istA - sollA) < 0.05;
+  const richtigU = !isNaN(istU) && Math.abs(istU - sollU) < 0.05;
+
+  inputA.classList.toggle("richtig", richtigA);
+  inputA.classList.toggle("falsch", !richtigA);
+  inputU.classList.toggle("richtig", richtigU);
+  inputU.classList.toggle("falsch", !richtigU);
+
+  if (richtigA && richtigU) {
+    feedback.textContent = "Richtig! Beide Werte stimmen.";
+    feedback.className = "feedback ok";
+    localStorage.setItem("lu-flaechen-" + id, "gelost");
+  } else {
+    feedback.textContent = "Noch nicht ganz — schau dir bei Bedarf den Lösungsweg an.";
+    feedback.className = "feedback fail";
+    localStorage.removeItem("lu-flaechen-" + id);
+  }
+  fortschrittAktualisieren();
+}
+
+function loesungToggeln(id) {
+  document.getElementById(id + "-loesung").classList.toggle("offen");
+}
+
+function fortschrittAktualisieren() {
+  let geloest = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    if (localStorage.key(i).startsWith("lu-flaechen-")) geloest++;
+  }
+  document.getElementById("fortschritt-text").textContent = `${geloest} / ${gesamtAufgaben} Aufgaben gelöst`;
+  document.getElementById("fortschritt-fill").style.width = `${(geloest / gesamtAufgaben) * 100}%`;
+}
+
+function fortschrittZuruecksetzen() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    if (localStorage.key(i).startsWith("lu-flaechen-")) keys.push(localStorage.key(i));
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  document.querySelectorAll('input[id$="-A"], input[id$="-U"]').forEach(inp => {
+    inp.value = "";
+    inp.classList.remove("richtig", "falsch");
+  });
+  document.querySelectorAll(".feedback").forEach(f => { f.textContent = ""; });
+  fortschrittAktualisieren();
+}
+
+fortschrittAktualisieren();
+</script>
+
+</body>
+</html>
